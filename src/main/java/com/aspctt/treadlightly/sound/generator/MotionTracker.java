@@ -9,7 +9,6 @@ import java.util.UUID;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.player.RemotePlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -143,7 +142,7 @@ public class MotionTracker {
         Variator variator = generator.variator();
         double relativeSpeed = getHorizontalSpeed() + (motionY * motionY) - variator.RUNNING_RAMPUP_BEGIN;
         double maxSpeed = variator.RUNNING_RAMPUP_END - variator.RUNNING_RAMPUP_BEGIN;
-        return (float) Mth.clamp(relativeSpeed / maxSpeed, 0, 1);
+        return (float) Math.clamp(relativeSpeed / maxSpeed, 0, 1);
     }
 
     private void accumulateSimulatedDistance(LivingEntity entity, boolean flying) {

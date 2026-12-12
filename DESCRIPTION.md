@@ -1,6 +1,6 @@
 # <p align="center" style="text-align: center;"><img alt="Banner" src="https://cdn.jsdelivr.net/gh/aspctt/tread-lightly@main/assets/title.png"></p>
 
-<p align="center" style="text-align: center;"><img alt="Available for" src="https://img.shields.io/badge/Available_for-1.21.1_--_26.3-blue"> <img alt="Requires" src="https://img.shields.io/badge/Requires-Nothing-brightgreen"> <img alt="License" src="https://img.shields.io/badge/License-LGPL--3.0--or--later-red"></p>
+<p align="center" style="text-align: center;"><img alt="Available for" src="https://img.shields.io/badge/Available_for-1.21.1_--_26.4-blue"> <img alt="Requires" src="https://img.shields.io/badge/Requires-Nothing-brightgreen"> <img alt="License" src="https://img.shields.io/badge/License-LGPL--3.0--or--later-red"></p>
 
 <p align="center" style="text-align: center;"><img alt="Available for NeoForge" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/neoforge_vector.svg"> <img alt="Won't support Forge" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/unsupported/forge_vector.svg"></p>
 
@@ -31,6 +31,7 @@ Tread Lightly runs entirely on your own machine. A dedicated server neither load
 - Minecraft 26.1, 26.1.1 or 26.1.2 with NeoForge 26.1.0.19-beta or newer, all from one file
 - Minecraft 26.2 with NeoForge 26.2.0.76 or newer
 - Minecraft 26.3 with NeoForge 26.3.0.12-beta or newer
+- Minecraft 26.4 with NeoForge 26.4.0.21-beta or newer
 
 [YetAnotherConfigLib](https://modrinth.com/mod/yacl) is optional and only draws the settings screen. Without it Tread Lightly runs on its defaults. YetAnotherConfigLib has no build that loads on 26.3 yet, so 26.3 has no settings screen for now.
 

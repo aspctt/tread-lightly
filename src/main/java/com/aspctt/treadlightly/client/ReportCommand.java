@@ -55,8 +55,8 @@ public final class ReportCommand {
 
         // Gathered here, on the client thread, because it reads the same block map the game is
         // resolving footsteps against and that map memoises as it goes.
-        JsonObject report = BlockReport.gather(lookups, full);
         Minecraft client = Minecraft.getInstance();
+        JsonObject report = BlockReport.gather(lookups, client.level, full);
 
         // Writing is the slow part and touches nothing shared, so it goes to the IO pool. The
         // reply has to come back to the client thread before it can be put on screen.

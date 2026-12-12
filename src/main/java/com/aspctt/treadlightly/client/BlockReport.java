@@ -16,8 +16,8 @@ import com.google.gson.JsonObject;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 
 import com.aspctt.treadlightly.api.DerivedBlock;
@@ -25,6 +25,7 @@ import com.aspctt.treadlightly.world.Lookup;
 import com.aspctt.treadlightly.world.Lookups;
 import com.aspctt.treadlightly.world.PrimitiveLookup;
 import com.aspctt.treadlightly.world.SoundsKey;
+import com.aspctt.treadlightly.world.StepSound;
 import com.aspctt.treadlightly.world.Substrates;
 
 /**
@@ -32,7 +33,7 @@ import com.aspctt.treadlightly.world.Substrates;
  * <p>
  * The useful mode is the short one, which lists only blocks nothing has an opinion about. That
  * is the pack author's to-do list: everything in it currently falls back to the block's vanilla
- * sound type. The full report is for checking what an existing entry actually does.
+ * step sound. The full report is for checking what an existing entry actually does.
  */
 public final class BlockReport {
     private BlockReport() {
@@ -43,9 +44,10 @@ public final class BlockReport {
      * resolves as it goes, in maps that are not safe to touch from two threads at once, and
      * the game is resolving footsteps against those same maps every tick.
      *
-     * @param full true to list every block, false to list only those with nothing mapped
+     * @param level where to read the blocks' own sounds from
+     * @param full  true to list every block, false to list only those with nothing mapped
      */
-    public static JsonObject gather(Lookups lookups, boolean full) {
+    public static JsonObject gather(Lookups lookups, LevelReader level, boolean full) {
         JsonObject root = new JsonObject();
         JsonObject blocks = new JsonObject();
         int unmapped = 0;
@@ -63,7 +65,7 @@ public final class BlockReport {
                 unmapped++;
             }
 
-            blocks.add(String.valueOf(BuiltInRegistries.BLOCK.getKey(block)), describe(lookups, state, associations));
+            blocks.add(String.valueOf(BuiltInRegistries.BLOCK.getKey(block)), describe(lookups, level, state, associations));
         }
 
         root.addProperty("blocks_in_game", BuiltInRegistries.BLOCK.size());
@@ -98,23 +100,20 @@ public final class BlockReport {
         return result;
     }
 
-    // The position-aware overload is the current one, but a report walks the whole block
-    // registry with no world to place anything in, so the default state's own sound type is
-    // the only answer available and the right one for a listing.
-    @SuppressWarnings("deprecation")
-    private static JsonObject describe(Lookups lookups, BlockState state, JsonObject associations) {
+    private static JsonObject describe(Lookups lookups, LevelReader level, BlockState state, JsonObject associations) {
         JsonObject entry = new JsonObject();
-        SoundType sounds = state.getSoundType();
+        // A listing has no position to ask at, so this is the sound the block has by default.
+        StepSound step = StepSound.ofDefault(state, level);
 
-        entry.addProperty("sound_type", String.valueOf(sounds.getStepSound().getLocation()));
+        entry.addProperty("sound_type", String.valueOf(step.id()));
 
         // What it would fall back to with nothing mapped, which is the answer for everything
         // in the short report.
         Lookup<SoundEvent> primitives = lookups.primitives();
-        SoundsKey fallback = primitives.getAssociation(sounds.getStepSound(), PrimitiveLookup.getSubstrate(sounds));
+        SoundsKey fallback = primitives.getAssociation(step.event(), PrimitiveLookup.getSubstrate(step));
         entry.addProperty("falls_back_to", fallback.isResult() ? fallback.raw() : "nothing");
 
-        BlockState base = DerivedBlock.getBaseOf(state);
+        BlockState base = DerivedBlock.getBaseOf(state, level);
         if (!base.isAir()) {
             entry.addProperty("built_from", String.valueOf(BuiltInRegistries.BLOCK.getKey(base.getBlock())));
         }

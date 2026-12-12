@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 
 /**
@@ -42,13 +42,9 @@ public class HeuristicStateLookup {
      * @return a vanilla block that should sound the same, or null if nothing sensible applies
      */
     @Nullable
-    @SuppressWarnings("deprecation") // See below.
-    public Block getMostSimilar(Block block) {
-        // NeoForge's getSoundType(LevelReader, BlockPos, Entity) is the call to prefer wherever
-        // a position is in hand, since blocks may vary their sound by where they are. This asks
-        // a question about a block type in the abstract, with no position to offer, so the raw
-        // accessor is the correct one rather than a shortcut around the better API.
-        if (block.defaultBlockState().getSoundType().getStepSound() == SoundEvents.GRASS_STEP) {
+    public Block getMostSimilar(Block block, LevelReader level) {
+        // A question about a block type in the abstract, so there is no position to ask it at.
+        if (StepSound.ofDefault(block.defaultBlockState(), level).isGrass()) {
             return leafBlockCache.apply(block).orElse(null);
         }
         return null;

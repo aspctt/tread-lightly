@@ -5,7 +5,6 @@ package com.aspctt.treadlightly.util;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.RemotePlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -33,6 +32,6 @@ public interface PlayerUtil {
      * divide through the rest of the engine.
      */
     static float getScale(LivingEntity entity) {
-        return Mth.clamp(entity.getBbWidth() / entity.getType().getDimensions().width(), 0.01F, 200F);
+        return Math.clamp(entity.getBbWidth() / entity.getType().getDimensions().width(), 0.01F, 200F);
     }
 }

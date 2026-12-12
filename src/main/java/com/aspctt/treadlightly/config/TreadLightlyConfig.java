@@ -12,8 +12,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.InstanceCreator;
 
-import net.minecraft.util.Mth;
-
 import com.aspctt.treadlightly.TreadLightly;
 import com.aspctt.treadlightly.sound.SoundSettings;
 import com.aspctt.treadlightly.sound.generator.Locomotion;
@@ -103,11 +101,11 @@ public class TreadLightlyConfig implements SoundSettings {
     }
 
     public int getGlobalVolume() {
-        return Mth.clamp(volume, 0, 100);
+        return Math.clamp(volume, 0, 100);
     }
 
     public int getRunningVolumeIncrease() {
-        return Mth.clamp(runningVolumeIncrease, -100, 100);
+        return Math.clamp(runningVolumeIncrease, -100, 100);
     }
 
     public int getMaxSteppingEntities() {
@@ -137,27 +135,27 @@ public class TreadLightlyConfig implements SoundSettings {
 
     @Override
     public float wet() {
-        return Mth.clamp(wetSoundsVolume, 0, 100) / 100F;
+        return Math.clamp(wetSoundsVolume, 0, 100) / 100F;
     }
 
     @Override
     public float foliage() {
-        return Mth.clamp(foliageSoundsVolume, 0, 100) / 100F;
+        return Math.clamp(foliageSoundsVolume, 0, 100) / 100F;
     }
 
     public float clientPlayer() {
-        return Mth.clamp(clientPlayerVolume, 0, 100) / 100F;
+        return Math.clamp(clientPlayerVolume, 0, 100) / 100F;
     }
 
     public float otherPlayer() {
-        return Mth.clamp(otherPlayerVolume, 0, 100) / 100F;
+        return Math.clamp(otherPlayerVolume, 0, 100) / 100F;
     }
 
     public float hostile() {
-        return Mth.clamp(hostileEntitiesVolume, 0, 100) / 100F;
+        return Math.clamp(hostileEntitiesVolume, 0, 100) / 100F;
     }
 
     public float passive() {
-        return Mth.clamp(passiveEntitiesVolume, 0, 100) / 100F;
+        return Math.clamp(passiveEntitiesVolume, 0, 100) / 100F;
     }
 }

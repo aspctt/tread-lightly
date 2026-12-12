@@ -13,7 +13,6 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
@@ -25,7 +24,7 @@ import com.aspctt.treadlightly.api.DerivedBlock;
  * Order matters. An entity standing there wins first, since you are on top of the boat and not
  * the water. Then the block map for the exact state, then for the block it derives from if it
  * still sounds like that block, and only then the primitive map, which knows nothing but the
- * vanilla sound type.
+ * vanilla step.
  */
 public final class AssociationPool {
     /** How far past a block's own edges an entity still counts as being stood on. */
@@ -135,7 +134,7 @@ public final class AssociationPool {
             return SoundsKey.UNASSIGNED;
         }
 
-        BlockState baseState = DerivedBlock.getBaseOf(state);
+        BlockState baseState = DerivedBlock.getBaseOf(state, entity.level());
 
         if (getForState(state, substrate)
             || (!baseState.isAir() && getForBase(state, baseState, substrate, pos))
@@ -210,9 +209,9 @@ public final class AssociationPool {
     /** What the block this one was built from says, as far as that still applies. */
     private boolean getForBase(BlockState state, BlockState baseState, String substrate, BlockPos pos) {
         if (DerivedBlock.isSoundInherited(
-                state.getSoundType(entity.level(), pos, entity),
+                StepSound.at(state, entity.level(), pos, entity),
                 baseState,
-                baseState.getSoundType(entity.level(), pos, entity))) {
+                StepSound.at(baseState, entity.level(), pos, entity))) {
             return getForState(baseState, substrate)
                 || (!Substrates.isDefault(substrate) && getForState(baseState, Substrates.DEFAULT))
                 || getForPrimitive(baseState, substrate, pos);
@@ -228,19 +227,17 @@ public final class AssociationPool {
     }
 
     /**
-     * The last resort: what the block's vanilla sound type says. This is what makes modded
+     * The last resort: what the block's vanilla step says. This is what makes modded
      * blocks work without anyone writing entries for them.
      */
     private boolean getForPrimitive(BlockState state, String substrate, BlockPos pos) {
-        // Wetness and foliage layer over a step. Nothing about a vanilla sound type says
+        // Wetness and foliage layer over a step. Nothing about a vanilla step says
         // whether a block is wet, so asking would only produce nonsense.
         if (Substrates.isSupplementary(substrate)) {
             return false;
         }
-        // The position-aware overload, so a block that varies its sound by location answers
-        // for where it actually is.
-        SoundType sounds = state.getSoundType(entity.level(), pos, entity);
+        StepSound step = StepSound.at(state, entity.level(), pos, entity);
         return (association = lookups.primitives()
-                .getAssociation(sounds.getStepSound(), PrimitiveLookup.getSubstrate(sounds))).isResult();
+                .getAssociation(step.event(), PrimitiveLookup.getSubstrate(step))).isResult();
     }
 }

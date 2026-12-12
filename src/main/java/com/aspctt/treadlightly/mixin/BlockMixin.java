@@ -6,6 +6,7 @@ package com.aspctt.treadlightly.mixin;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -30,13 +31,13 @@ abstract class BlockMixin extends BlockBehaviour implements DerivedBlock {
     }
 
     @Override
-    public BlockState getBaseBlockState() {
+    public BlockState getBaseBlockState(LevelReader level) {
         @Nullable Block base = ((DerivedBlock.Settings) this.properties).getBaseBlock();
 
         if (base == null) {
             @Nullable SoundEngine engine = TreadLightly.engine();
             if (engine != null) {
-                base = engine.getLookups().heuristics().getMostSimilar((Block) (Object) this);
+                base = engine.getLookups().heuristics().getMostSimilar((Block) (Object) this, level);
             }
         }
 

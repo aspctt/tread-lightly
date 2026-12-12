@@ -13,7 +13,6 @@ import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 
 import com.aspctt.treadlightly.TreadLightly;
@@ -23,6 +22,7 @@ import com.aspctt.treadlightly.sound.State;
 import com.aspctt.treadlightly.sound.player.SoundPlayer;
 import com.aspctt.treadlightly.world.Association;
 import com.aspctt.treadlightly.world.SoundsKey;
+import com.aspctt.treadlightly.world.StepSound;
 
 /** Holds the named acoustics a pack defined and plays them on request. */
 public class AcousticsPlayer implements AcousticLibrary {
@@ -100,22 +100,20 @@ public class AcousticsPlayer implements AcousticLibrary {
      * out about 18 dB quieter than the mapped ones around them.
      */
     private void playVanillaStep(Association association, LivingEntity source, Options options) {
-        // NeoForge's position-aware overload, so blocks that vary their sound by where they are
-        // are asked properly rather than answering for their default state.
-        SoundType soundType = association.state().getSoundType(source.level(), association.pos(), source);
+        StepSound step = StepSound.at(association.state(), source.level(), association.pos(), source);
 
         // Snow lying on top of a block is what you actually hear, not the block beneath it.
         BlockState above = source.level().getBlockState(association.pos().above());
         if (above.is(Blocks.SNOW)) {
-            soundType = above.getSoundType(source.level(), association.pos().above(), source);
+            step = StepSound.at(above, source.level(), association.pos().above(), source);
         }
 
-        soundPlayer.playSound(source,
-                soundType.getStepSound().getLocation().toString(),
-                soundType.getVolume(),
-                soundType.getPitch(),
-                options
-        );
+        // The stand-in for silence is not a sound the game has from 26.4 on.
+        if (step.isSilent()) {
+            return;
+        }
+
+        soundPlayer.playSound(source, step.id().toString(), step.volume(), step.pitch(), options);
     }
 
     @Override

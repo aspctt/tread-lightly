@@ -24,7 +24,14 @@ import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 /*import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
 import net.minecraft.client.gui.components.debug.DebugScreenProfile;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
-import net.neoforged.neoforge.client.event.RegisterDebugEntriesEvent;
+*///?}
+//? if >=1.21.11 && <26.4
+//import net.neoforged.neoforge.client.event.RegisterDebugEntriesEvent;
+//? if >=26.4 {
+/*import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.resources.ResourceKey;
+import net.neoforged.neoforge.client.event.AppendDebugScreenProfilesEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 *///?}
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
@@ -86,11 +93,18 @@ public class TreadLightly {
         // debug options like any other entry.
         //? if <1.21.11 {
         NeoForge.EVENT_BUS.addListener(CustomizeGuiOverlayEvent.DebugText.class, DebugReadout::onDebugText);
-        //?} else {
+        //?} elif <26.4 {
         /*modEventBus.addListener(RegisterDebugEntriesEvent.class, event -> {
             event.register(DebugReadout.ID, new DebugReadout.Entry());
             event.includeInProfile(DebugReadout.ID, DebugScreenProfile.DEFAULT, DebugScreenEntryStatus.IN_OVERLAY);
         });
+        *///?} else {
+        /*// 26.4 turned the debug entries into a client registry.
+        modEventBus.addListener(RegisterEvent.class, event ->
+                event.register(ClientRegistries.DEBUG_SCREEN_ENTRY, DebugReadout.ID, DebugReadout.Entry::new));
+        modEventBus.addListener(AppendDebugScreenProfilesEvent.class, event -> event.includeInProfile(
+                ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, DebugReadout.ID),
+                DebugScreenProfile.DEFAULT, DebugScreenEntryStatus.IN_OVERLAY));
         *///?}
 
         // Optional: without YetAnotherConfigLib the mod works and only the screen is missing.

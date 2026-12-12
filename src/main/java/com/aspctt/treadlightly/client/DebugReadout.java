@@ -12,6 +12,8 @@ import java.util.stream.Collectors;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
+//? if >=26.4
+//import net.minecraft.client.gui.components.debug.DebugGroup;
 //? if >=1.21.11 {
 /*import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
@@ -23,7 +25,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Player;
 //? if >=1.21.11
 //import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 //? if >=1.21.11
 //import net.minecraft.world.level.chunk.LevelChunk;
@@ -39,6 +40,7 @@ import com.aspctt.treadlightly.sound.SoundEngine;
 import com.aspctt.treadlightly.world.Lookups;
 import com.aspctt.treadlightly.world.PrimitiveLookup;
 import com.aspctt.treadlightly.world.SoundsKey;
+import com.aspctt.treadlightly.world.StepSound;
 import com.aspctt.treadlightly.world.Substrates;
 
 /**
@@ -48,6 +50,12 @@ import com.aspctt.treadlightly.world.Substrates;
 public final class DebugReadout {
     private DebugReadout() {
     }
+
+    // From 26.4 a group is more than a name, and draws its own title.
+    //? if >=26.4 {
+    /*private static final DebugGroup GROUP = DebugGroup.Builder.titled("Tread Lightly").build();
+    *///?} elif >=1.21.11
+    //private static final ResourceLocation GROUP = TreadLightly.id("footsteps");
 
     //? if <1.21.11 {
     public static void onDebugText(CustomizeGuiOverlayEvent.DebugText event) {
@@ -72,7 +80,7 @@ public final class DebugReadout {
                             @Nullable LevelChunk clientChunk, @Nullable LevelChunk serverChunk) {
             List<String> lines = new ArrayList<>(3);
             appendTo(lines);
-            displayer.addToGroup(ID, lines);
+            displayer.addToGroup(GROUP, lines);
         }
     }
     *///?}
@@ -92,6 +100,7 @@ public final class DebugReadout {
             return;
         }
 
+        //? if <26.4
         lines.add("[Tread Lightly]");
 
         // On a ship, the deck rather than the air it is drawn in.
@@ -112,23 +121,21 @@ public final class DebugReadout {
             return join(mapped);
         }
 
-        // The position-aware overload, so a block that varies its sound by location reports
-        // what it will actually sound like here.
-        SoundType sounds = state.getSoundType(player.level(), pos, player);
+        StepSound step = StepSound.at(state, player.level(), pos, player);
 
-        BlockState base = DerivedBlock.getBaseOf(state);
+        BlockState base = DerivedBlock.getBaseOf(state, player.level());
         boolean isBorrowing = !base.isAir()
-                && DerivedBlock.isSoundInherited(sounds, base, base.getSoundType(player.level(), pos, player));
+                && DerivedBlock.isSoundInherited(step, base, StepSound.at(base, player.level(), pos, player));
         Map<String, SoundsKey> viaBase = isBorrowing ? lookups.globalBlocks().getAssociations(base) : Map.of();
         if (Substrates.includesStep(viaBase.keySet())) {
             return "via " + BuiltInRegistries.BLOCK.getKey(base.getBlock()) + ": " + join(viaBase);
         }
 
         SoundsKey fallback = lookups.primitives()
-                .getAssociation(sounds.getStepSound(), PrimitiveLookup.getSubstrate(sounds));
+                .getAssociation(step.event(), PrimitiveLookup.getSubstrate(step));
 
         return fallback.isResult()
-                ? "sound type " + sounds.getStepSound().getLocation() + " -> " + fallback.raw()
+                ? "sound type " + step.id() + " -> " + fallback.raw()
                 : "nothing mapped, using the game's own sound";
     }
 

@@ -14,7 +14,6 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
@@ -23,6 +22,7 @@ import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import com.aspctt.treadlightly.TreadLightly;
 import com.aspctt.treadlightly.compat.SubLevels;
 import com.aspctt.treadlightly.sound.player.EngineSoundInstance;
+import com.aspctt.treadlightly.world.StepSound;
 
 /**
  * Silences the game's own player sounds that this mod replaces.
@@ -34,11 +34,11 @@ import com.aspctt.treadlightly.sound.player.EngineSoundInstance;
 public final class VanillaSoundSuppressor {
     /** Player sounds this mod produces itself, wherever they come from. */
     private static final Set<ResourceLocation> REPLACED = Set.of(
-            idOf(SoundEvents.PLAYER_SWIM),
-            idOf(SoundEvents.PLAYER_SPLASH),
-            idOf(SoundEvents.PLAYER_SPLASH_HIGH_SPEED),
-            idOf(SoundEvents.PLAYER_BIG_FALL),
-            idOf(SoundEvents.PLAYER_SMALL_FALL));
+            StepSound.idOf(SoundEvents.PLAYER_SWIM),
+            StepSound.idOf(SoundEvents.PLAYER_SPLASH),
+            StepSound.idOf(SoundEvents.PLAYER_SPLASH_HIGH_SPEED),
+            StepSound.idOf(SoundEvents.PLAYER_BIG_FALL),
+            StepSound.idOf(SoundEvents.PLAYER_SMALL_FALL));
 
     /** How far from a sound to look for the player it belongs to. */
     private static final double PLAYER_REACH = 0.5;
@@ -106,20 +106,11 @@ public final class VanillaSoundSuppressor {
      */
     private static boolean isFootstepAt(ClientLevel level, SoundInstance sound, AbstractClientPlayer player) {
         BlockPos below = BlockPos.containing(SubLevels.toFrame(player, new Vec3(sound.getX(), sound.getY() - 1, sound.getZ())));
-        @Nullable SoundEvent step = level.getBlockState(below).getSoundType(level, below, null).getStepSound();
 
-        return step != null && idOf(sound).equals(idOf(step));
+        return idOf(sound).equals(StepSound.at(level.getBlockState(below), level, below, null).id());
     }
 
-    // SoundEvent became a record in 1.21.11 and SoundInstance renamed its accessor at the same time.
-    // Both are read through these two so the receivers cannot get crossed.
-    private static ResourceLocation idOf(SoundEvent event) {
-        //? if <1.21.11 {
-        return event.getLocation();
-        //?} else
-        //return event.location();
-    }
-
+    // SoundInstance renamed its accessor in 1.21.11.
     private static ResourceLocation idOf(SoundInstance sound) {
         //? if <1.21.11 {
         return sound.getLocation();

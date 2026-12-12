@@ -5,8 +5,6 @@ package com.aspctt.treadlightly.util;
 
 import java.util.Random;
 
-import net.minecraft.util.Mth;
-
 public interface MathUtil {
     /** A random float in [a, b], or a when the range is empty or inverted. */
     static float randAB(Random rng, float a, float b) {
@@ -30,6 +28,6 @@ public interface MathUtil {
 
     /** Where {@code number} falls between min and max, clamped to [0, 1]. */
     static float scalex(float number, float min, float max) {
-        return Mth.clamp((number - min) / (max - min), 0, 1);
+        return Math.clamp((number - min) / (max - min), 0, 1);
     }
 }

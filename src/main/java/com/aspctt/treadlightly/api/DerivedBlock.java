@@ -3,16 +3,15 @@
 
 package com.aspctt.treadlightly.api;
 
-import java.util.Objects;
-
 import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
+
+import com.aspctt.treadlightly.world.StepSound;
 
 /**
  * A block that was built from another one, and can reasonably borrow its sound.
@@ -29,9 +28,9 @@ public interface DerivedBlock {
      * Falls back to air rather than failing when the mixin has not been applied, so the engine
      * degrades to plain block map lookups instead of refusing to make any sound at all.
      */
-    static BlockState getBaseOf(BlockState state) {
+    static BlockState getBaseOf(BlockState state, LevelReader level) {
         return state.getBlock() instanceof DerivedBlock derived
-                ? derived.getBaseBlockState()
+                ? derived.getBaseBlockState(level)
                 : Blocks.AIR.defaultBlockState();
     }
 
@@ -42,18 +41,19 @@ public interface DerivedBlock {
      * their own. Deeper and Darker's sculk stone copies stone that way, and borrowing stone's
      * sound would throw the mod's away.
      *
-     * @param own  the sounds of the block itself
+     * @param own  the step of the block itself
      * @param base the block it was built from
-     * @param from the sounds of that block
+     * @param from the step of that block
      */
-    static boolean isSoundInherited(SoundType own, BlockState base, SoundType from) {
-        return Objects.equals(own.getStepSound(), from.getStepSound())
+    static boolean isSoundInherited(StepSound own, BlockState base, StepSound from) {
+        return own.event().equals(from.event())
                 // Grass is what plain leaves play, so it does not set a block apart from leaves
                 // with a sound of their own, like cherry.
-                || (own.getStepSound() == SoundEvents.GRASS_STEP && base.is(BlockTags.LEAVES));
+                || (own.isGrass() && base.is(BlockTags.LEAVES));
     }
 
-    BlockState getBaseBlockState();
+    /** @param level where to read sounds from, which some blocks go by to guess what they are */
+    BlockState getBaseBlockState(LevelReader level);
 
     /** Implemented on block properties, to remember what a copied set of properties came from. */
     interface Settings {

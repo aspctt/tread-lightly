@@ -7,6 +7,8 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.BlockPos;
+//? if >=26.4
+//import net.minecraft.core.Holder;
 //? if >=1.21.11
 //import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
@@ -22,7 +24,10 @@ import net.minecraft.world.item.ArmorItem;
 //?} else
 //import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.ItemStack;
+//? if >=26.4
+//import net.minecraft.world.level.material.Fluids;
 
+//? if <26.1 || (>=26.2 && <26.4)
 import net.neoforged.neoforge.common.NeoForgeMod;
 
 import com.aspctt.treadlightly.config.Variator;
@@ -318,12 +323,14 @@ public class TerrestrialStepSoundGenerator implements StepSoundGenerator {
             // NeoForge's fluid type rather than the deprecated tag check, so a modded fluid
             // that behaves like lava is treated like it. The 26.1 jar also has to run on 26.1 and
             // 26.1.1, whose NeoForge has no fluid type check at all, so that band keeps the tag.
-            //? if <26.1 || >=26.2 {
+            // From 26.4 fluids have no types, and each one is asked about by itself.
+            //? if <26.1 || (>=26.2 && <26.4) {
             boolean submerged = entity.isUnderWater() || entity.isEyeInFluidType(NeoForgeMod.LAVA_TYPE.value());
-            //?} else {
+            //?} elif <26.2 {
             /*@SuppressWarnings("deprecation")
             boolean submerged = entity.isUnderWater() || entity.isEyeInFluid(FluidTags.LAVA);
-            *///?}
+            *///?} else
+            //boolean submerged = entity.isUnderWater() || entity.isEyeInFluid(Fluids.LAVA);
 
             lookups().acoustics().playAcoustic(entity,
                     entity.isInWater() ? SoundsKey.SWIM_WATER : SoundsKey.SWIM_LAVA,
@@ -479,9 +486,12 @@ public class TerrestrialStepSoundGenerator implements StepSoundGenerator {
         ItemStack feet = entity.getItemBySlot(EquipmentSlot.FEET);
         //? if <1.21.11 {
         return feet.getItem() instanceof ArmorItem boots ? boots.getEquipSound().value() : null;
-        //?} else {
+        //?} elif <26.4 {
         /*@Nullable Equippable boots = feet.get(DataComponents.EQUIPPABLE);
         return boots != null ? boots.equipSound().value() : null;
+        *///?} else {
+        /*@Nullable Equippable boots = feet.get(DataComponents.EQUIPPABLE);
+        return boots != null ? boots.equipSound().map(Holder::value).orElse(null) : null;
         *///?}
     }
 

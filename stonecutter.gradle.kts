@@ -34,10 +34,6 @@ stonecutter parameters {
 			replace("ResourceLocation.", "Identifier.")
 			replace("ResourceLocation)", "Identifier)")
 
-			// SoundEvent became a record. getStepSound always returns one, so this cannot catch the
-			// SoundInstance accessor that was renamed alongside it; VanillaSoundSuppressor handles both.
-			replace("getStepSound().getLocation()", "getStepSound().location()")
-
 			// Accessors renamed with nothing else about them changed.
 			replace("ResourceKey::location", "ResourceKey::identifier")
 			replace("client.getTimer()", "client.getDeltaTracker()")
@@ -73,6 +69,13 @@ stonecutter parameters {
 			// The four argument withinManhattan searched out to a depth of all three reaches added
 			// together. 26.3 kept that iteration under this name and gave the old one a single reach.
 			replace("BlockPos.withinManhattan(", "BlockPos.withinBoxByManhattanDistance(")
+		}
+
+		string(current.parsed >= "26.4") {
+			// Flowing and still fluids became one and the same, which retired the tags that grouped them.
+			replace("import net.minecraft.tags.FluidTags;", "import net.minecraft.world.level.material.FluidIds;")
+			replace("FluidTags.WATER", "FluidIds.WATER")
+			replace("FluidTags.LAVA", "FluidIds.LAVA")
 		}
 	}
 }

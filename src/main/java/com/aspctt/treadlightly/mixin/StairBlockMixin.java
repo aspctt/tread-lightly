@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -25,7 +26,7 @@ abstract class StairBlockMixin implements DerivedBlock {
     protected BlockState baseState;
 
     @Override
-    public BlockState getBaseBlockState() {
+    public BlockState getBaseBlockState(LevelReader level) {
         return baseState;
     }
 }
