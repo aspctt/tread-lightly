@@ -23,8 +23,9 @@ import com.aspctt.treadlightly.api.DerivedBlock;
  * Searches every loaded map for something that matches a position, block, and substrate.
  * <p>
  * Order matters. An entity standing there wins first, since you are on top of the boat and not
- * the water. Then the block map for the exact state, then for the block it derives from, and
- * only then the primitive map, which knows nothing but the vanilla sound type.
+ * the water. Then the block map for the exact state, then for the block it derives from if it
+ * still sounds like that block, and only then the primitive map, which knows nothing but the
+ * vanilla sound type.
  */
 public final class AssociationPool {
     /** How far past a block's own edges an entity still counts as being stood on. */
@@ -137,11 +138,7 @@ public final class AssociationPool {
         BlockState baseState = DerivedBlock.getBaseOf(state);
 
         if (getForState(state, substrate)
-            || (!baseState.isAir() && (
-                    getForState(baseState, substrate)
-                || (!Substrates.isDefault(substrate) && getForState(baseState, Substrates.DEFAULT))
-                || getForPrimitive(baseState, substrate, pos)
-            ))
+            || (!baseState.isAir() && getForBase(state, baseState, substrate, pos))
             || getForPrimitive(state, substrate, pos)
         ) {
             return association;
@@ -208,6 +205,26 @@ public final class AssociationPool {
 
     private boolean getForState(BlockState state, String substrate) {
         return (association = lookups.blocksFor(entity.getType()).getAssociation(state, substrate)).isResult();
+    }
+
+    /** What the block this one was built from says, as far as that still applies. */
+    private boolean getForBase(BlockState state, BlockState baseState, String substrate, BlockPos pos) {
+        if (DerivedBlock.isSoundInherited(
+                state.getSoundType(entity.level(), pos, entity),
+                baseState,
+                baseState.getSoundType(entity.level(), pos, entity))) {
+            return getForState(baseState, substrate)
+                || (!Substrates.isDefault(substrate) && getForState(baseState, Substrates.DEFAULT))
+                || getForPrimitive(baseState, substrate, pos);
+        }
+
+        // The mod gave the block its own sound, so what the base is made of says nothing about it.
+        // Its layers and its silence still hold: they mark a plant or a button, not a material.
+        if (Substrates.isSupplementary(substrate)) {
+            return getForState(baseState, substrate);
+        }
+        return (getForState(baseState, substrate) || getForState(baseState, Substrates.DEFAULT))
+            && association.isSilent();
     }
 
     /**

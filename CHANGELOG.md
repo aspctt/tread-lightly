@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Polished tuff and tuff bricks sound like their own slabs and stairs instead of plain tuff
+
+### Fixed
+
+- Modded blocks with their own step sound, like Deeper and Darker's sculk stone, playing the sound of the vanilla block they were made from
+- Modded slabs and stairs with their own step sound playing the block beneath them
+- Walking along modded walls and fences with their own step sound being silent
+
 ## [1.2.0] - 2026-11-18
 
 ### Added

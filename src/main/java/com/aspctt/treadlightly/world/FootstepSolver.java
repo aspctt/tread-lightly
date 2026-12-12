@@ -100,6 +100,16 @@ public class FootstepSolver implements Solver {
         return shape.isEmpty() || shape.bounds().move(pos).intersects(collider);
     }
 
+    /** Whether a block is solid and within reach, where {@link #checkCollision} lets air and plants count too. */
+    private boolean isStoodOn(Level level, BlockState state, BlockPos pos, AABB collider) {
+        return !state.getCollisionShape(level, pos).isEmpty() && checkCollision(level, state, pos, collider);
+    }
+
+    /** Whether a block is solid past its own top, as fences and walls are. */
+    private boolean isTallerThanBlock(Level level, BlockState state, BlockPos pos) {
+        return state.getCollisionShape(level, pos).max(Axis.Y) > 1;
+    }
+
     @Override
     public Association findAssociation(AssociationPool associations, LivingEntity entity, BlockPos pos, String strategy) {
         if (!MESSY_FOLIAGE_STRATEGY.equals(strategy)) {
@@ -281,12 +291,17 @@ public class FootstepSolver implements Solver {
             pos.move(Direction.DOWN);
             association = associations.get(pos, target, Substrates.DEFAULT);
 
-            if (!association.isEmitter() || !association.isResult()) {
+            // Not when a block no pack maps is what holds the feet up. On a slab or a stair the box
+            // also reaches the block below, which answered for it whatever sound the mod gave it.
+            if (association.isSilent() || (!association.isResult() && !isStoodOn(level, target, pos, collider))) {
                 pos.move(Direction.DOWN);
                 BlockState fence = getBlockStateAt(entity, pos);
 
+                // A fence no pack maps counts too and plays its own step, or it would be silent:
+                // the only other block here is the air above it.
                 if (checkCollision(level, fence, pos, collider)
-                        && (association = associations.get(pos, fence, Substrates.FENCE)).isResult()) {
+                        && ((association = associations.get(pos, fence, Substrates.FENCE)).isResult()
+                        || isTallerThanBlock(level, fence, pos))) {
                     carpet = target;
                     target = fence;
                 } else {
