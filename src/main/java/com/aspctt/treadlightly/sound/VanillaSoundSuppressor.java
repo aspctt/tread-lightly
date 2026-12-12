@@ -101,13 +101,18 @@ public final class VanillaSoundSuppressor {
     }
 
     /**
-     * Whether this is the sound the game would have played for a step on the block underneath.
-     * On a ship that block is in the ship's plot, which is where the game found it too.
+     * Whether this is the sound the game would have played for a step here. On a ship the blocks
+     * are in the ship's plot, which is where the game found them too.
      */
     private static boolean isFootstepAt(ClientLevel level, SoundInstance sound, AbstractClientPlayer player) {
-        BlockPos below = BlockPos.containing(SubLevels.toFrame(player, new Vec3(sound.getX(), sound.getY() - 1, sound.getZ())));
+        // The block below is not enough: the feet are inside a carpet, a snow layer or a slab.
+        BlockPos feet = BlockPos.containing(SubLevels.toFrame(player, new Vec3(sound.getX(), sound.getY(), sound.getZ())));
 
-        return idOf(sound).equals(StepSound.at(level.getBlockState(below), level, below, null).id());
+        return isStepOf(level, feet, sound) || isStepOf(level, feet.below(), sound);
+    }
+
+    private static boolean isStepOf(ClientLevel level, BlockPos pos, SoundInstance sound) {
+        return idOf(sound).equals(StepSound.at(level.getBlockState(pos), level, pos, null).id());
     }
 
     // SoundInstance renamed its accessor in 1.21.11.

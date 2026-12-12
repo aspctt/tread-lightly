@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Minecraft 26.4 support, with the settings screen
 
+### Fixed
+
+- The game's own quiet step playing along on carpets and snow layers
+
 ## [1.2.1] - 2026-12-12
 
 ### Changed
