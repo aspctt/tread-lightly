@@ -39,6 +39,7 @@ import com.aspctt.treadlightly.sound.SoundEngine;
 import com.aspctt.treadlightly.world.Lookups;
 import com.aspctt.treadlightly.world.PrimitiveLookup;
 import com.aspctt.treadlightly.world.SoundsKey;
+import com.aspctt.treadlightly.world.Substrates;
 
 /**
  * Adds a few lines to the F3 screen saying what the block underfoot and the block being looked
@@ -107,19 +108,22 @@ public final class DebugReadout {
         BlockState state = player.level().getBlockState(pos);
         Map<String, SoundsKey> mapped = lookups.globalBlocks().getAssociations(state);
 
-        if (!mapped.isEmpty()) {
+        if (Substrates.includesStep(mapped.keySet())) {
             return join(mapped);
-        }
-
-        BlockState base = DerivedBlock.getBaseOf(state);
-        Map<String, SoundsKey> viaBase = base.isAir() ? Map.of() : lookups.globalBlocks().getAssociations(base);
-        if (!viaBase.isEmpty()) {
-            return "via " + BuiltInRegistries.BLOCK.getKey(base.getBlock()) + ": " + join(viaBase);
         }
 
         // The position-aware overload, so a block that varies its sound by location reports
         // what it will actually sound like here.
         SoundType sounds = state.getSoundType(player.level(), pos, player);
+
+        BlockState base = DerivedBlock.getBaseOf(state);
+        boolean isBorrowing = !base.isAir()
+                && DerivedBlock.isSoundInherited(sounds, base, base.getSoundType(player.level(), pos, player));
+        Map<String, SoundsKey> viaBase = isBorrowing ? lookups.globalBlocks().getAssociations(base) : Map.of();
+        if (Substrates.includesStep(viaBase.keySet())) {
+            return "via " + BuiltInRegistries.BLOCK.getKey(base.getBlock()) + ": " + join(viaBase);
+        }
+
         SoundsKey fallback = lookups.primitives()
                 .getAssociation(sounds.getStepSound(), PrimitiveLookup.getSubstrate(sounds));
 

@@ -40,4 +40,13 @@ public interface Substrates {
     static boolean isSupplementary(String substrate) {
         return SUPPLEMENTARY_SUBSTRATES.contains(substrate);
     }
+
+    /**
+     * Whether any of these says how a step sounds, rather than only what is layered over one.
+     * The pack gives every block a wet layer, so having an entry at all does not mean a block
+     * is mapped.
+     */
+    static boolean includesStep(Set<String> substrates) {
+        return !SUPPLEMENTARY_SUBSTRATES.containsAll(substrates);
+    }
 }

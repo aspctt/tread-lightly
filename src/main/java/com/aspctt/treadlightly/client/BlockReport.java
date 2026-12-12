@@ -25,6 +25,7 @@ import com.aspctt.treadlightly.world.Lookup;
 import com.aspctt.treadlightly.world.Lookups;
 import com.aspctt.treadlightly.world.PrimitiveLookup;
 import com.aspctt.treadlightly.world.SoundsKey;
+import com.aspctt.treadlightly.world.Substrates;
 
 /**
  * Writes out what every block in the game resolves to, for someone writing a pack.
@@ -53,10 +54,12 @@ public final class BlockReport {
             BlockState state = block.defaultBlockState();
             JsonObject associations = associations(lookups, state);
 
-            if (!full && !associations.isEmpty()) {
+            boolean isMapped = Substrates.includesStep(associations.keySet());
+
+            if (!full && isMapped) {
                 continue;
             }
-            if (associations.isEmpty()) {
+            if (!isMapped) {
                 unmapped++;
             }
 
@@ -83,7 +86,7 @@ public final class BlockReport {
         return file;
     }
 
-    /** What the block maps to, per substrate. Empty means nothing has an opinion about it. */
+    /** What the block maps to, per substrate, the wet layer every block gets included. */
     private static JsonObject associations(Lookups lookups, BlockState state) {
         JsonObject result = new JsonObject();
         Map<String, SoundsKey> found = lookups.globalBlocks().getAssociations(state);

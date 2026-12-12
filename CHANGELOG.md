@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Modded blocks with their own step sound, like Deeper and Darker's sculk stone, playing the sound of the vanilla block they were made from
 - Modded slabs and stairs with their own step sound playing the block beneath them
 - Walking along modded walls and fences with their own step sound being silent
+- The F3 readout and block report treating every block as mapped, which left the report empty
 
 ## [1.2.0] - 2026-11-18
 
