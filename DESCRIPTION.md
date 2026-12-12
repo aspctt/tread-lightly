@@ -31,7 +31,7 @@ Tread Lightly runs entirely on your own machine. A dedicated server neither load
 - Minecraft 26.1, 26.1.1 or 26.1.2 with NeoForge 26.1.0.19-beta or newer, all from one file
 - Minecraft 26.2 with NeoForge 26.2.0.76 or newer
 - Minecraft 26.3 with NeoForge 26.3.0.12-beta or newer
-- Minecraft 26.4 with NeoForge 26.4.0.21-beta or newer
+- Minecraft 26.4 and its 26.4.x updates with NeoForge 26.4.0.21-beta or newer
 
 [YetAnotherConfigLib](https://modrinth.com/mod/yacl) is optional and only draws the settings screen. Without it Tread Lightly runs on its defaults. YetAnotherConfigLib has no build that loads on 26.3 yet, so 26.3 has no settings screen for now.
 

@@ -43,7 +43,7 @@ Other sound packs are ordinary resource packs. Put them in `resourcepacks` and t
 
 ## Dependencies
 
-One jar per Minecraft version. The 26.1 jar covers 26.1, 26.1.1 and 26.1.2.
+One jar per Minecraft version. The 26.1 jar covers 26.1, 26.1.1 and 26.1.2, and the 26.4 jar also loads on later 26.4.x updates.
 
 | Minecraft | NeoForge | YetAnotherConfigLib |
 |---|---|---|
@@ -52,7 +52,7 @@ One jar per Minecraft version. The 26.1 jar covers 26.1, 26.1.1 and 26.1.2.
 | 26.1, 26.1.1, 26.1.2 | 26.1.0.19-beta or newer | 3.9.6 or newer |
 | 26.2 | 26.2.0.76 or newer | 3.9.6 or newer |
 | 26.3 | 26.3.0.12-beta or newer | none loads yet |
-| 26.4 | 26.4.0.21-beta or newer | 3.9.12 or newer |
+| 26.4.x | 26.4.0.21-beta or newer | 3.9.12 or newer |
 
 The NeoForge minimum for each is the oldest build that jar has been checked against, not a guess.
 

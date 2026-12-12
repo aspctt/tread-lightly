@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Minecraft 26.4 support, with the settings screen
+- Minecraft 26.4 support, with the settings screen. The same file loads on later 26.4.x updates
 
 ### Fixed
 
