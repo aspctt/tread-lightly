@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-12
+
 ### Added
 
 - Minecraft 26.4 support, with the settings screen. The same file loads on later 26.4.x updates
@@ -72,7 +74,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 First release.
 
-[Unreleased]: https://github.com/aspctt/tread-lightly/compare/1.2.1...HEAD
+[Unreleased]: https://github.com/aspctt/tread-lightly/compare/1.3.0...HEAD
+[1.3.0]: https://github.com/aspctt/tread-lightly/compare/1.2.1...1.3.0
 [1.2.1]: https://github.com/aspctt/tread-lightly/compare/1.2.0...1.2.1
 [1.2.0]: https://github.com/aspctt/tread-lightly/compare/1.1.1...1.2.0
 [1.1.1]: https://github.com/aspctt/tread-lightly/compare/1.1.0...1.1.1
